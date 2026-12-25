@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        # Same image as docker-compose.yml.
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: waretrack
+          POSTGRES_PASSWORD: waretrack_ci_password
+          POSTGRES_DB: waretrack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U waretrack"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://waretrack:waretrack_ci_password@localhost:5432/waretrack
+      # Tests wipe this database, so it must differ from DATABASE_URL.
+      TEST_DATABASE_URL: postgresql://waretrack:waretrack_ci_password@localhost:5432/waretrack_test
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Create the test database
+        run: PGPASSWORD=waretrack_ci_password psql -h localhost -U waretrack -d waretrack -c "CREATE DATABASE waretrack_test;"
+
+      - name: Install dependencies (also generates the Prisma client)
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test (unit + integration against PostgreSQL)
+        run: npm test
+
+      - name: Build
+        run: npm run build
