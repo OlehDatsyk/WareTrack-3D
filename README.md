@@ -155,3 +155,7 @@ The repository includes a **Render Blueprint** (`render.yaml`) and a **Dockerfil
 - [DEPLOYMENT.md](./DEPLOYMENT.md): production deployment
 - [CLAUDE.md](./CLAUDE.md): architecture and conventions for contributors and AI agents
 - [DEVELOPMENT_CHECKLIST.md](./DEVELOPMENT_CHECKLIST.md): phase checklist and known limitations
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Oleh Datsyk.
